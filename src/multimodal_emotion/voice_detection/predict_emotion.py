@@ -1,7 +1,8 @@
 # pyrefly: ignore [missing-import]
+import os
+
 import librosa
 import numpy as np
-import os
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Emotion profile table (weights for each acoustic feature per emotion)
@@ -39,7 +40,7 @@ EMOTION_PROFILES = {
 FEATURE_NAMES = ["rms", "pitch", "zcr", "centroid", "mfcc_var", "onset"]
 
 
-def _extract_features(audio_path: str) -> dict | None:
+def _extract_features(audio_path: str) -> dict[str, float] | None:
     """
     Extracts 6 acoustic features from an audio file.
     Returns a dict of raw (un-normalized) feature values, or None on error.
@@ -85,7 +86,7 @@ def _extract_features(audio_path: str) -> dict | None:
         return None
 
 
-def _normalize_features(raw: dict) -> dict:
+def _normalize_features(raw: dict[str, float]) -> dict[str, float]:
     """
     Normalize raw feature values to [0, 1] using known realistic ranges.
     These ranges are based on empirical speech data across typical recordings.
@@ -106,7 +107,10 @@ def _normalize_features(raw: dict) -> dict:
     return normalized
 
 
-def _score_profile(norm_features: dict, profile: dict) -> float:
+def _score_profile(
+    norm_features: dict[str, float],
+    profile: dict[str, tuple[float, float]],
+) -> float:
     """
     Computes how well a normalized feature dict matches an emotion profile.
     Score = average of per-feature fit values in [0, 1].
@@ -117,7 +121,6 @@ def _score_profile(norm_features: dict, profile: dict) -> float:
     for feat in FEATURE_NAMES:
         val = norm_features.get(feat, 0.0)
         lo, hi = profile[feat]
-        mid = (lo + hi) / 2
         width = (hi - lo) / 2 if (hi - lo) > 0 else 0.01
         if lo <= val <= hi:
             fit = 1.0
@@ -157,13 +160,13 @@ def predict_voice_emotion(audio_file: str) -> str:
     return best_emotion
 
 
-def predict_voice_emotion_with_scores(audio_file: str) -> tuple[str, dict]:
+def predict_voice_emotion_with_scores(audio_file: str) -> tuple[str, dict[str, float]]:
     """
     Like predict_voice_emotion but also returns a dict of confidence scores
     for each emotion (useful for dashboard display and weighted fusion).
     """
     if not os.path.exists(audio_file):
-        return f"Error: File not found.", {}
+        return "Error: File not found.", {}
 
     raw_features = _extract_features(audio_file)
     if raw_features is None:

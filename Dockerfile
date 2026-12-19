@@ -1,22 +1,26 @@
-FROM python:3.10-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies needed for audio processing and opencv
-RUN apt-get update && apt-get install -y \
+# Install system dependencies needed for audio processing and OpenCV
+RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     libsndfile1 \
+    libgl1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Install python dependencies
-COPY requirements.txt .
+# Install Python dependencies
+COPY requirements.txt pyproject.toml ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the rest of the application
-COPY . .
+# Copy application source and helper scripts
+COPY src/ ./src/
+COPY scripts/ ./scripts/
+COPY models/ ./models/
+RUN pip install --no-cache-dir --no-deps -e .
 
-# Pre-download DeepFace models so the first request doesn't time out
-RUN python download_weights.py
+# Pre-download DeepFace models so the first request does not time out
+RUN python scripts/download_weights.py
 
-# Start Streamlit, binding to the PORT environment variable provided by Render
-CMD streamlit run app.py --server.port ${PORT:-8501} --server.address 0.0.0.0
+# Start Streamlit, binding to the PORT environment variable provided by the host
+CMD ["sh", "-c", "streamlit run src/multimodal_emotion/app.py --server.port ${PORT:-8501} --server.address 0.0.0.0"]

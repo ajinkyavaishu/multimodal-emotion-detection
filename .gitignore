@@ -1,13 +1,34 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+mcp_config.json
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
-*.pyc
+.Python
 
 # Virtual environments
 venv/
 env/
 .venv/
+ENV/
+
+# Node.js
+node_modules/
+
+# Testing / linting / coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
 
 # Streamlit temporary/cache files
 temp_audio.wav
@@ -15,26 +36,42 @@ temp_uploaded.wav
 temp_multi.wav
 .streamlit/
 
-# Trained model files (large binaries - regenerate with train scripts)
-# models/*.pkl
+# Trained model weights (exclude unless explicitly LFS-tracked)
+models/*.h5
+models/*.pt
+models/*.pth
+models/*.onnx
+models/*.joblib
+models/*.pkl
 
 # Datasets (too large for GitHub - download separately)
 datasets/
 
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
 # OS files
 .DS_Store
+.DS_Store?
+._*
 Thumbs.db
+ehthumbs.db
 desktop.ini
+Desktop.ini
 
 # IDE / Editor
 .vscode/
 .idea/
 *.code-workspace
+*.swp
+*.swo
+*~
 
-# Python packaging
+# Python packaging / build output
 *.egg-info/
 dist/
 build/
+out/
 *.whl
 
 # Logs
