@@ -29,10 +29,13 @@ EMOTIONS = {
 # We will focus on these for our system
 OBSERVED_EMOTIONS = ['happy', 'sad', 'angry', 'neutral', 'fearful']
 
-def extract_feature(file_name, mfcc=True, chroma=True, mel=True):
-    """
-    Extracts MFCC, Chroma, and Mel features from an audio file.
-    """
+def extract_feature(
+    file_name: str,
+    mfcc: bool = True,
+    chroma: bool = True,
+    mel: bool = True,
+) -> np.ndarray | None:
+    """Extract MFCC, Chroma, and Mel features from an audio file."""
     try:
         X, sample_rate = librosa.load(file_name, res_type='kaiser_fast')
         
@@ -53,9 +56,12 @@ def extract_feature(file_name, mfcc=True, chroma=True, mel=True):
         print(f"Error encountered while parsing file: {file_name}")
         return None
 
-def load_data(data_path, test_size=0.2):
+def load_data(
+    data_path: str,
+    test_size: float = 0.2,
+) -> tuple[np.ndarray, np.ndarray, list[str], list[str]]:
     """
-    Loads RAVDESS dataset audio files and extracts features.
+    Load RAVDESS dataset audio files and extract features.
     Expects data_path to contain Actor_* folders.
     """
     x, y = [], []
@@ -79,11 +85,9 @@ def load_data(data_path, test_size=0.2):
                 
     return train_test_split(np.array(x), y, test_size=test_size, random_state=42)
 
-def train_and_save_voice_model():
-    """
-    Trains a Random Forest classifier for voice emotion detection.
-    """
-    data_path = '../datasets/ravdess/' # Ensure dataset is placed here
+def train_and_save_voice_model() -> str:
+    """Train a Random Forest classifier for voice emotion detection."""
+    data_path = "datasets/ravdess/"  # Ensure dataset is placed here
     
     if not os.path.exists(data_path):
         print(f"Dataset path {data_path} not found. Please download RAVDESS and place it there.")
@@ -112,14 +116,17 @@ def train_and_save_voice_model():
     print(f"Accuracy: {accuracy*100:.2f}%")
     
     # Save Model
-    model_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../models'))
+    model_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../../models")
+    )
     os.makedirs(model_dir, exist_ok=True)
-    model_path = os.path.join(model_dir, 'voice_model.pkl')
-    
-    with open(model_path, 'wb') as f:
+    model_path = os.path.join(model_dir, "voice_model.pkl")
+
+    with open(model_path, "wb") as f:
         pickle.dump(model, f)
-        
+
     print(f"Voice emotion model saved to {model_path}!")
+    return model_path
 
 if __name__ == "__main__":
     train_and_save_voice_model()

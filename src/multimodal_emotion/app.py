@@ -1,5 +1,5 @@
-import streamlit as st
 import numpy as np
+import streamlit as st
 
 # ─────────────────────────────────────────────
 # Page Configuration
@@ -86,9 +86,12 @@ EMOTION_EMOJI = {
 }
 
 def emotion_emoji(e: str) -> str:
+    """Return the emoji corresponding to an emotion label."""
     return EMOTION_EMOJI.get(str(e).lower(), "🎭")
 
-def render_confidence_bars(scores: dict):
+
+def render_confidence_bars(scores: dict[str, float]) -> None:
+    """Render normalized progress bars for each emotion score."""
     if not scores:
         return
     total = sum(scores.values())
@@ -112,11 +115,11 @@ if app_mode == "😊 Face Detection":
         import threading
         import av
         from streamlit_webrtc import webrtc_streamer, VideoProcessorBase, RTCConfiguration
-        from face_detection.predict_emotion import detect_face_emotion, reset_smoothing
+        from multimodal_emotion.face_detection.predict_emotion import detect_face_emotion, reset_smoothing
         WEBRTC_AVAILABLE = True
-    except Exception as e:
+    except Exception:
         WEBRTC_AVAILABLE = False
-        st.warning(f"Live camera not available in this environment. Using photo mode instead.")
+        st.warning("Live camera not available in this environment. Using photo mode instead.")
 
     if WEBRTC_AVAILABLE:
         tab_live, tab_photo = st.tabs(["🎥 Live Camera", "📸 Single Photo"])
@@ -218,7 +221,7 @@ if app_mode == "😊 Face Detection":
         # Fallback: photo-only mode when cv2/webrtc unavailable
         st.write("Take a picture to analyze your facial emotion.")
         try:
-            from face_detection.predict_emotion import detect_face_emotion, reset_smoothing
+            from multimodal_emotion.face_detection.predict_emotion import detect_face_emotion, reset_smoothing
             reset_smoothing()
             face_img = st.camera_input("Take a picture")
             if face_img is not None:
@@ -246,7 +249,7 @@ elif app_mode == "✍️ Text Detection":
     st.header("✍️ Text Emotion Detection")
     st.write("Enter text to analyze its emotional content using keyword scoring + VADER NLP.")
 
-    from text_detection.predict_emotion import predict_text_emotion
+    from multimodal_emotion.text_detection.predict_emotion import predict_text_emotion
 
     user_text = st.text_area("Enter some text here:", "I feel amazing today!", height=120)
     if st.button("🔍 Analyze Text", type="primary"):
@@ -285,7 +288,7 @@ elif app_mode == "🎤 Voice Detection":
     st.header("🎤 Voice Emotion Detection")
     st.write("Upload a `.wav` file to analyze speech emotion from 6 acoustic features.")
 
-    from voice_detection.predict_emotion import predict_voice_emotion_with_scores
+    from multimodal_emotion.voice_detection.predict_emotion import predict_voice_emotion_with_scores
 
     uploaded_file = st.file_uploader("Choose a WAV file", type=['wav'])
     if uploaded_file is not None:
@@ -328,8 +331,8 @@ elif app_mode == "🔀 Dashboard (Fused)":
     st.header("📊 Multimodal Emotion Fusion")
     st.write("Provide inputs from **Face**, **Voice**, and **Text** to get a weighted combined prediction.")
 
-    from text_detection.predict_emotion import predict_text_emotion
-    from voice_detection.predict_emotion import predict_voice_emotion_with_scores
+    from multimodal_emotion.text_detection.predict_emotion import predict_text_emotion
+    from multimodal_emotion.voice_detection.predict_emotion import predict_voice_emotion_with_scores
 
     CANONICAL_EMOTIONS = ["happy", "sad", "angry", "neutral", "fearful", "surprise", "disgust"]
 
@@ -349,7 +352,7 @@ elif app_mode == "🔀 Dashboard (Fused)":
     face_img = None
     if use_camera:
         try:
-            from face_detection.predict_emotion import reset_smoothing
+            from multimodal_emotion.face_detection.predict_emotion import reset_smoothing
             reset_smoothing()
         except Exception:
             pass
@@ -386,7 +389,7 @@ elif app_mode == "🔀 Dashboard (Fused)":
             if face_img is not None:
                 try:
                     from PIL import Image
-                    from face_detection.predict_emotion import detect_face_emotion
+                    from multimodal_emotion.face_detection.predict_emotion import detect_face_emotion
                     image = Image.open(face_img)
                     img_array = np.array(image)
                     _, face_em, face_scores = detect_face_emotion(img_array, use_smoothing=False)

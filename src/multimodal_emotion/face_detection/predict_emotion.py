@@ -32,15 +32,12 @@ CANONICAL_EMOTIONS = {"happy", "sad", "angry", "neutral", "fearful", "surprise",
 
 
 def _normalize_label(label: str) -> str:
-    """Converts a DeepFace emotion label to the project's standard vocabulary."""
+    """Convert a DeepFace emotion label to the project's standard vocabulary."""
     return DEEPFACE_TO_STANDARD.get(label.lower(), "neutral")
 
 
-def _get_smoothed_emotion(current_scores: dict) -> str:
-    """
-    Adds current frame's scores to history buffer and returns the
-    smoothed dominant emotion (average scores across last N frames).
-    """
+def _get_smoothed_emotion(current_scores: dict[str, float]) -> str:
+    """Add current frame scores to history and return the smoothed dominant emotion."""
     _emotion_history.append(current_scores)
 
     # Average scores across history
@@ -58,7 +55,10 @@ def _get_smoothed_emotion(current_scores: dict) -> str:
     return max(avg_scores, key=avg_scores.get)
 
 
-def detect_face_emotion(frame: np.ndarray, use_smoothing: bool = True):
+def detect_face_emotion(
+    frame: np.ndarray,
+    use_smoothing: bool = True,
+) -> tuple[np.ndarray, str, dict[str, float]]:
     """
     Detects faces in a frame and predicts emotion using DeepFace.
     Uses full confidence score vector + temporal smoothing to reduce noise.
@@ -136,8 +136,8 @@ def detect_face_emotion(frame: np.ndarray, use_smoothing: bool = True):
         return frame, "neutral", empty_scores
 
 
-def reset_smoothing():
-    """Clears the temporal smoothing history. Call when switching inputs."""
+def reset_smoothing() -> None:
+    """Clear the temporal smoothing history. Call when switching inputs."""
     _emotion_history.clear()
 
 

@@ -1,10 +1,12 @@
-import tensorflow as tf
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Conv2D, MaxPooling2D, Dropout, Flatten, Dense
-from tensorflow.keras.preprocessing.image import ImageDataGenerator
 import os
+from typing import Any
 
-def build_model(num_classes=7):
+from tensorflow.keras.layers import Conv2D, Dense, Dropout, Flatten, MaxPooling2D
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
+
+def build_model(num_classes: int = 7) -> Sequential:
     """
     Builds a CNN model for facial emotion recognition.
     Expected input shape is 48x48 grayscale images (FER2013 standard).
@@ -39,7 +41,12 @@ def build_model(num_classes=7):
     model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
     return model
 
-def train_model(train_dir, val_dir, epochs=50, batch_size=64):
+def train_model(
+    train_dir: str,
+    val_dir: str,
+    epochs: int = 50,
+    batch_size: int = 64,
+) -> Any:
     """
     Trains the CNN model using images from directories.
     Requires FER2013 dataset downloaded and extracted into train/val folders.
@@ -81,9 +88,10 @@ def train_model(train_dir, val_dir, epochs=50, batch_size=64):
     )
 
     # Save the model
-    os.makedirs('../models', exist_ok=True)
-    model.save('../models/face_model.h5')
-    print("Model saved to ../models/face_model.h5")
+    os.makedirs("models", exist_ok=True)
+    model.save("models/face_model.h5")
+    print("Model saved to models/face_model.h5")
+    return history
 
 if __name__ == "__main__":
     print("--- Emotion Detection CNN Training ---")

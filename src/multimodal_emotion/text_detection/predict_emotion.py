@@ -81,7 +81,7 @@ NEGATION_FLIP = {
 }
 
 
-def _tokenize(text: str) -> list:
+def _tokenize(text: str) -> list[str]:
     """Simple word tokenizer."""
     return re.findall(r"[a-z']+", text.lower())
 
@@ -106,15 +106,16 @@ def _detect_intensity_boosters(text: str) -> float:
     return booster
 
 
-def _score_emotions(tokens: list, booster: float) -> dict:
+def _score_emotions(tokens: list[str], booster: float) -> dict[str, float]:
     """
-    Scores every emotion based on keyword matches in token list.
+    Score every emotion based on keyword matches in token list.
     Returns a dict of {emotion: score}.
     """
     scores = {emotion: 0.0 for emotion in EMOTION_KEYWORDS}
     negation_active = False
+    negation_window = 0
 
-    for i, token in enumerate(tokens):
+    for token in tokens:
         # Check for negation window (negation affects next 3 words)
         if token in NEGATIONS:
             negation_active = True

@@ -1,12 +1,13 @@
-import pandas as pd
-import pickle
 import os
+import pickle
+
+import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
-from sklearn.model_selection import train_test_split
 
-def train_and_save_text_model():
+
+def train_and_save_text_model() -> str:
     """
     Trains a simple text emotion detection model using a Naive Bayes classifier
     and saves it to the models/ folder.
@@ -47,14 +48,17 @@ def train_and_save_text_model():
     text_clf.fit(X, y)
     
     # Save Model
-    model_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../models'))
+    model_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../../models")
+    )
     os.makedirs(model_dir, exist_ok=True)
-    model_path = os.path.join(model_dir, 'text_model.pkl')
-    
-    with open(model_path, 'wb') as f:
+    model_path = os.path.join(model_dir, "text_model.pkl")
+
+    with open(model_path, "wb") as f:
         pickle.dump(text_clf, f)
-        
+
     print(f"Text emotion model trained successfully and saved to {model_path}!")
+    return model_path
 
 if __name__ == "__main__":
     train_and_save_text_model()
