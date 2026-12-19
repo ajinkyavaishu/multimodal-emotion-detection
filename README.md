@@ -9,12 +9,7 @@ Real-time emotion detection system that fuses **Face**, **Voice**, and **Text** 
 
 ## Demo
 
-<!-- TODO: Replace with a real screenshot or GIF after running the app -->
-> **Demo Placeholder:** Capture a screenshot or short GIF of the Streamlit dashboard and save it to `assets/demo.gif` (or `docs/images/dashboard.png`), then replace this block with:
->
-> ```markdown
-> ![Multimodal Emotion Detection Demo](assets/demo.gif)
-> ```
+![Multimodal Emotion Detection Dashboard](docs/images/dashboard.png)
 
 ## Problem Statement
 
@@ -45,20 +40,20 @@ Single-modality emotion recognition often struggles with ambiguous inputs—for 
 ```mermaid
 flowchart LR
     subgraph Inputs["User Inputs"]
-        F["Webcam / Photo Frame"]
-        V["Audio Upload (.wav)"]
+        F["Webcam or Photo"]
+        V["Audio Upload"]
         T["Text Input"]
     end
 
-    subgraph Modules["Modality Predictors (src/multimodal_emotion)"]
-        FD["face_detection.predict_emotion<br/>DeepFace + 5-Frame Smoothing"]
-        VD["voice_detection.predict_emotion<br/>6 Acoustic Features + Profile Fit"]
-        TD["text_detection.predict_emotion<br/>Keyword Lexicon + Negation + VADER"]
+    subgraph Modules["Modality Predictors"]
+        FD["Face Detection - DeepFace"]
+        VD["Voice Detection - Librosa"]
+        TD["Text Detection - Lexicon and VADER"]
     end
 
-    subgraph Fusion["Streamlit App (app.py)"]
-        W["Weighted Score Fusion<br/>Default: Face 45% · Voice 35% · Text 20%"]
-        UI["Confidence Bars & Final Emotion"]
+    subgraph Fusion["Streamlit Fusion Dashboard"]
+        W["Weighted Score Fusion"]
+        UI["Confidence Bars and Final Emotion"]
     end
 
     F --> FD --> W
@@ -221,7 +216,7 @@ ruff check src tests scripts
 
 ## Roadmap
 
-- [ ] Add demo GIF/screenshots to `assets/`
+- [x] Add demo screenshot to `docs/images/dashboard.png`
 - [ ] Benchmark each modality and fused pipeline on labeled validation splits
 - [ ] Return full soft probability distributions from `text_detection.predict_emotion` for smoother fusion
 - [ ] Wire optional trained ML models (`voice_model.pkl`, `text_model.pkl`, `face_model.h5`) behind a model-selection toggle
