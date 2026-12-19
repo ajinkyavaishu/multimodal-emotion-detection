@@ -1,15 +1,20 @@
 # pyrefly: ignore [missing-import]
-import librosa
-# pyrefly: ignore [missing-import]
-import numpy as np
 import os
 import pickle
+
+import librosa
+
 # pyrefly: ignore [missing-import]
-from sklearn.model_selection import train_test_split
+import numpy as np
+
 # pyrefly: ignore [missing-import]
 from sklearn.ensemble import RandomForestClassifier
+
 # pyrefly: ignore [missing-import]
 from sklearn.metrics import accuracy_score
+
+# pyrefly: ignore [missing-import]
+from sklearn.model_selection import train_test_split
 
 # RAVDESS Dataset Emotion Mapping
 # RAVDESS names files like: 03-01-01-01-01-01-01.wav
@@ -38,7 +43,7 @@ def extract_feature(
     """Extract MFCC, Chroma, and Mel features from an audio file."""
     try:
         X, sample_rate = librosa.load(file_name, res_type='kaiser_fast')
-        
+
         result = np.array([])
         if mfcc:
             mfccs = np.mean(librosa.feature.mfcc(y=X, sr=sample_rate, n_mfcc=40).T, axis=0)
@@ -50,9 +55,9 @@ def extract_feature(
         if mel:
             mel = np.mean(librosa.feature.melspectrogram(y=X, sr=sample_rate).T, axis=0)
             result = np.hstack((result, mel))
-            
+
         return result
-    except Exception as e:
+    except Exception:
         print(f"Error encountered while parsing file: {file_name}")
         return None
 
@@ -65,34 +70,34 @@ def load_data(
     Expects data_path to contain Actor_* folders.
     """
     x, y = [], []
-    for root, dirs, files in os.walk(data_path):
+    for root, _dirs, files in os.walk(data_path):
         for file in files:
             if not file.endswith('.wav'):
                 continue
-                
+
             file_path = os.path.join(root, file)
             # Extract emotion from filename
             emotion_code = file.split("-")[2]
             emotion = EMOTIONS.get(emotion_code)
-            
+
             if emotion not in OBSERVED_EMOTIONS:
                 continue
-                
+
             feature = extract_feature(file_path, mfcc=True, chroma=True, mel=True)
             if feature is not None:
                 x.append(feature)
                 y.append(emotion)
-                
+
     return train_test_split(np.array(x), y, test_size=test_size, random_state=42)
 
 def train_and_save_voice_model() -> str:
     """Train a Random Forest classifier for voice emotion detection."""
     data_path = "datasets/ravdess/"  # Ensure dataset is placed here
-    
+
     if not os.path.exists(data_path):
         print(f"Dataset path {data_path} not found. Please download RAVDESS and place it there.")
         print("Training with dummy data for demonstration purposes...")
-        
+
         # Dummy data so the script runs and generates a model for testing
         X_train = np.random.rand(100, 180) # 180 features from MFCC+Chroma+Mel
         y_train = np.random.choice(OBSERVED_EMOTIONS, 100)
@@ -101,20 +106,20 @@ def train_and_save_voice_model() -> str:
     else:
         print("Loading audio features... This may take a while.")
         X_train, X_test, y_train, y_test = load_data(data_path, test_size=0.25)
-        
+
     print(f"Features extracted: {X_train.shape[1]}")
-    
+
     # Initialize the Random Forest Classifier
     model = RandomForestClassifier(n_estimators=100, random_state=42)
-    
+
     print("Training model...")
     model.fit(X_train, y_train)
-    
+
     # Evaluate
     y_pred = model.predict(X_test)
     accuracy = accuracy_score(y_test, y_pred)
     print(f"Accuracy: {accuracy*100:.2f}%")
-    
+
     # Save Model
     model_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "../../../models")

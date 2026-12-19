@@ -1,7 +1,8 @@
 # pyrefly: ignore [missing-import]
+import os
+
 import librosa
 import numpy as np
-import os
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Emotion profile table (weights for each acoustic feature per emotion)
@@ -120,7 +121,6 @@ def _score_profile(
     for feat in FEATURE_NAMES:
         val = norm_features.get(feat, 0.0)
         lo, hi = profile[feat]
-        mid = (lo + hi) / 2
         width = (hi - lo) / 2 if (hi - lo) > 0 else 0.01
         if lo <= val <= hi:
             fit = 1.0

@@ -111,11 +111,16 @@ if app_mode == "😊 Face Detection":
 
     # Lazy import — only loaded when this tab is active
     try:
-        import cv2
         import threading
+
         import av
-        from streamlit_webrtc import webrtc_streamer, VideoProcessorBase, RTCConfiguration
-        from multimodal_emotion.face_detection.predict_emotion import detect_face_emotion, reset_smoothing
+        import cv2
+        from streamlit_webrtc import RTCConfiguration, VideoProcessorBase, webrtc_streamer
+
+        from multimodal_emotion.face_detection.predict_emotion import (
+            detect_face_emotion,
+            reset_smoothing,
+        )
         WEBRTC_AVAILABLE = True
     except Exception:
         WEBRTC_AVAILABLE = False
@@ -221,7 +226,10 @@ if app_mode == "😊 Face Detection":
         # Fallback: photo-only mode when cv2/webrtc unavailable
         st.write("Take a picture to analyze your facial emotion.")
         try:
-            from multimodal_emotion.face_detection.predict_emotion import detect_face_emotion, reset_smoothing
+            from multimodal_emotion.face_detection.predict_emotion import (
+                detect_face_emotion,
+                reset_smoothing,
+            )
             reset_smoothing()
             face_img = st.camera_input("Take a picture")
             if face_img is not None:
@@ -389,7 +397,10 @@ elif app_mode == "🔀 Dashboard (Fused)":
             if face_img is not None:
                 try:
                     from PIL import Image
-                    from multimodal_emotion.face_detection.predict_emotion import detect_face_emotion
+
+                    from multimodal_emotion.face_detection.predict_emotion import (
+                        detect_face_emotion,
+                    )
                     image = Image.open(face_img)
                     img_array = np.array(image)
                     _, face_em, face_scores = detect_face_emotion(img_array, use_smoothing=False)
@@ -425,8 +436,11 @@ elif app_mode == "🔀 Dashboard (Fused)":
             st.divider()
             st.subheader("📋 Individual Results")
             col1, col2, col3 = st.columns(3)
-            for col, (modality, icon) in zip([col1, col2, col3],
-                                             [("Face", "😊"), ("Text", "✍️"), ("Voice", "🎤")]):
+            for col, (modality, icon) in zip(
+                [col1, col2, col3],
+                [("Face", "😊"), ("Text", "✍️"), ("Voice", "🎤")],
+                strict=True,
+            ):
                 with col:
                     em = results.get(modality, "⚪ N/A")
                     no_input = em.startswith("⚪") or em.startswith("❌")

@@ -32,21 +32,21 @@ def train_and_save_text_model() -> str:
             "neutral", "neutral", "neutral"
         ]
     }
-    
+
     df = pd.DataFrame(data)
     X = df['text']
     y = df['emotion']
-    
+
     # Simple Pipeline: Vectorize -> TF-IDF -> Naive Bayes Classifier
     text_clf = Pipeline([
         ('vect', CountVectorizer(lowercase=True, stop_words='english')),
         ('tfidf', TfidfTransformer()),
         ('clf', MultinomialNB()),
     ])
-    
+
     # Train
     text_clf.fit(X, y)
-    
+
     # Save Model
     model_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "../../../models")
